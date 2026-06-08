@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f3f4f6;
+    }
+    .calculator {
+      width: 320px;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 18px 35px rgba(0, 0, 0, 0.12);
+      background: #ffffff;
+    }
+    .display {
+      width: 100%;
+      height: 60px;
+      margin-bottom: 16px;
+      border-radius: 12px;
+      border: 1px solid #d1d5db;
+      padding: 0 16px;
+      font-size: 1.6rem;
+      line-height: 60px;
+      text-align: right;
+      background: #f9fafb;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .grid {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    button {
+      border: none;
+      border-radius: 12px;
+      height: 56px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    button:hover {
+      transform: translateY(-1px);
+    }
+    .btn-number { background: #e5e7eb; }
+    .btn-operator { background: #2563eb; color: #ffffff; }
+    .btn-action { background: #6b7280; color: #ffffff; }
+    .btn-equals { background: #10b981; color: #ffffff; grid-column: span 2; }
+    .btn-zero { grid-column: span 2; }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div id="display" class="display">0</div>
+    <div class="grid">
+      <button class="btn-action" data-action="clear">AC</button>
+      <button class="btn-action" data-action="delete">DEL</button>
+      <button class="btn-action" data-action="percent">%</button>
+      <button class="btn-operator" data-value="/">÷</button>
+      <button class="btn-number" data-value="7">7</button>
+      <button class="btn-number" data-value="8">8</button>
+      <button class="btn-number" data-value="9">9</button>
+      <button class="btn-operator" data-value="*">×</button>
+      <button class="btn-number" data-value="4">4</button>
+      <button class="btn-number" data-value="5">5</button>
+      <button class="btn-number" data-value="6">6</button>
+      <button class="btn-operator" data-value="-">−</button>
+      <button class="btn-number" data-value="1">1</button>
+      <button class="btn-number" data-value="2">2</button>
+      <button class="btn-number" data-value="3">3</button>
+      <button class="btn-operator" data-value="+">+</button>
+      <button class="btn-number btn-zero" data-value="0">0</button>
+      <button class="btn-number" data-value=".">.</button>
+      <button class="btn-equals" data-action="equals">=</button>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById('display');
+    let current = '0';
+    let lastResult = null;
+
+    const updateDisplay = () => {
+      display.textContent = current;
+    };
+
+    const inputDigit = (digit) => {
+      if (current === '0' && digit !== '.') {
+        current = digit;
+      } else if (digit === '.' && current.includes('.')) {
+        return;
+      } else {
+        current += digit;
+      }
+      updateDisplay();
+    };
+
+    const inputOperator = (operator) => {
+      if (/[+\-*/]$/.test(current)) {
+        current = current.slice(0, -1) + operator;
+      } else {
+        current += operator;
+      }
+      updateDisplay();
+    };
+
+    const calculate = () => {
+      try {
+        const cleaned = current.replace(/×/g, '*').replace(/÷/g, '/');
+        const value = Function(`return ${cleaned}`)();
+        if (value === Infinity || value === -Infinity || Number.isNaN(value)) {
+          current = 'Error';
+        } else {
+          current = String(value);
+          lastResult = current;
+        }
+      } catch (error) {
+        current = 'Error';
+      }
+      updateDisplay();
+    };
+
+    const clear = () => {
+      current = '0';
+      updateDisplay();
+    };
+
+    const removeLast = () => {
+      if (current.length === 1 || current === 'Error') {
+        current = '0';
+      } else {
+        current = current.slice(0, -1);
+      }
+      updateDisplay();
+    };
+
+    const applyPercent = () => {
+      try {
+        const value = parseFloat(current);
+        current = String(value / 100);
+      } catch {
+        current = 'Error';
+      }
+      updateDisplay();
+    };
+
+    document.querySelectorAll('button').forEach((button) => {
+      button.addEventListener('click', () => {
+        const value = button.dataset.value;
+        const action = button.dataset.action;
+
+        if (value) {
+          if (/\d|\./.test(value)) {
+            inputDigit(value);
+          } else {
+            inputOperator(value);
+          }
+        } else if (action) {
+          if (action === 'clear') clear();
+          if (action === 'delete') removeLast();
+          if (action === 'percent') applyPercent();
+          if (action === 'equals') calculate();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
